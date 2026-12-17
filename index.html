@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central de Dúvidas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: app de bolso, direto como o Docente+, nas cores institucionais da Univesp
+   IDEA: painel de atalhos — cada categoria é um botão colorido que abre sua página
+   PICTURE: a própria grade de blocos pastel com ícone redondo
+   COLOUR/TYPE: branco, cinza do logotipo, faixa cinza-azulada e vermelho Univesp; blocos pastel; Plus Jakarta Sans
+   LAYOUT: coluna única de app (máx. 700px): cabeçalho, grade 3 colunas, cartões largos */
+:root{color-scheme:light;--bg:#ffffff;--panel:#f4f6f8;--line:#dfe5ea;--ink:#2b2b2b;--mute:#6b6f76;--neon:#c8102e;--band:#e8eef1;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--neon);outline-offset:2px}
+[hidden]{display:none!important}
+.app{max-width:700px;margin:0 auto;padding:18px 14px 40px}
+.mast{background:#fff;border-bottom:4px solid var(--red)}.mast .in{max-width:700px;margin:0 auto;padding:16px 14px}
+.band{background:var(--band)}.band .in{max-width:700px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:14px}
+.logo{flex:none;width:48px;height:48px;border-radius:10px;background:var(--red);display:grid;place-items:center}
+.logo svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brand{flex:1}.brand b{display:block;font-size:21px;font-weight:800;line-height:1.15;color:#58595b;letter-spacing:.01em}.brand b em{font-style:normal;color:var(--red)}.brand small{color:var(--mute);font-size:13px}
+.rbtn{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid #cfd8de;background:#fff;display:grid;place-items:center}
+.rbtn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style><style>.chip{background:var(--red);color:#fff;border-radius:6px;padding:9px 14px;font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}.bandtx{flex:1;color:#4b5258;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:480px){.chip{display:none}}</style>
+<div class="mast"><div class="in"><header class="top">
+  <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></div>
+  <div class="brand"><b>Central de <em>Dúvidas</em></b><small>Acessibilidade, TI e Polos · Univesp</small></div>
+</header></div></div>
+<div class="band"><div class="in">
+  <span class="chip">DÚVIDAS UNIVESP</span><span class="bandtx" id="crumb">Escolha o setor</span>
+  <button class="rbtn" id="bSearch" aria-label="Buscar dúvida"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <button class="rbtn" id="bHome" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6"/><path d="M4 3v5.6h5.6"/></svg></button>
+</div></div>
+<div class="app">
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:92px;padding:14px 8px;border-radius:14px;border:2px solid var(--b);background:var(--t);color:#1a1f2e;font-weight:600;font-size:15px;line-height:1.25;text-align:center;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 22px -8px var(--b)}
+.dot{flex:none;width:44px;height:44px;border-radius:50%;background:var(--b);display:grid;place-items:center}
+.dot svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:16px;min-height:82px;padding:14px 16px;text-align:left}
+.wide .dot{width:52px;height:52px;border-radius:14px}.wide .dot svg{width:28px;height:28px}
+.wide span.tx{flex:1}.wide b{display:block;font-size:17px;font-weight:700}.wide small{display:block;font-weight:500;font-size:13px;color:#3d4660}
+.wide .chev{width:26px;height:26px;stroke:var(--b);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:420px){.grid{gap:8px}.tile{font-size:13px;min-height:104px;padding:12px 6px}.dot{width:40px;height:40px}}
+</style>
+<style>
+.welcome{margin:6px 0 18px}.welcome h1{margin:0;font-size:clamp(24px,4.5vw,32px);font-weight:800;line-height:1.1;color:#3f4144}.welcome p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.sec{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:230px;padding:22px;border:0;border-radius:20px;background:linear-gradient(140deg,var(--b),var(--d));color:#fff;text-align:left;box-shadow:0 10px 24px -12px var(--d);transition:transform .18s,box-shadow .18s}
+.sec:hover{transform:translateY(-3px);box-shadow:0 18px 32px -14px var(--d)}
+.sec .ico{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.sec .ico svg{width:30px;height:30px;stroke:var(--b);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sec>span{position:relative;z-index:1}.sec .wm{position:absolute;z-index:0;right:-26px;bottom:-26px;width:150px;height:150px;opacity:.14;pointer-events:none}
+.sec .wm svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sec b{display:block;font-size:22px;font-weight:800;line-height:1.15}
+.sec .sub{display:block;margin-top:4px;font-size:14px;font-weight:500;opacity:.92}
+.sec .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.sec .meta span{background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.sec .go{position:absolute!important;right:18px;top:22px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.sec .go svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){.sgrid{grid-template-columns:minmax(0,1fr)}.sec{min-height:190px}}
+</style>
+<section id="vHome"><div class="welcome"><h1>Como podemos ajudar?</h1><p>Escolha o setor para ver as categorias de dúvidas.</p></div><div class="sgrid" id="sgrid"></div></section>
+<style>
+.shero{position:relative;overflow:hidden;display:flex;gap:16px;align-items:center;border-radius:20px;padding:22px;margin-bottom:18px;color:#fff;background:linear-gradient(140deg,var(--b),var(--d));box-shadow:0 10px 24px -14px var(--d)}
+.shero .ico{flex:none;width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center;position:relative;z-index:1}
+.shero .ico svg{width:30px;height:30px;stroke:var(--b);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.shero>div{position:relative;z-index:1}
+.shero small{display:block;font-size:13px;font-weight:600;opacity:.9}
+.shero h1{margin:2px 0 4px;font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.1;text-wrap:balance}
+.shero .wm{position:absolute;right:-24px;bottom:-30px;width:150px;height:150px;opacity:.14}
+.shero .wm svg{width:100%;height:100%;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cc{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(135deg,#fff 40%,var(--t));border:1px solid color-mix(in srgb,var(--b) 22%,#fff);border-radius:18px;padding:16px;min-height:92px;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:transform .18s,box-shadow .18s,border-color .18s}
+.cc::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--b);opacity:.07;transition:transform .25s}
+.cc:hover{transform:translateY(-3px);border-color:var(--b);box-shadow:0 14px 26px -16px var(--b)}
+.cc:hover::after{transform:scale(1.5)}
+.cc .ci{flex:none;width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--b) 80%,#fff),var(--b));display:grid;place-items:center;box-shadow:0 6px 14px -6px var(--b)}
+.cc .ci svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cc .tx{flex:1;position:relative;z-index:1}.cc b{display:block;font-size:15.5px;font-weight:700;line-height:1.3;color:#24272c}
+.cc small{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:color-mix(in srgb,var(--b) 70%,#000);background:color-mix(in srgb,var(--b) 12%,#fff);border-radius:999px;padding:3px 10px}
+.cc .ar{flex:none;position:relative;z-index:1;width:34px;height:34px;padding:8px;border-radius:50%;background:#fff;border:1px solid color-mix(in srgb,var(--b) 25%,#fff);stroke:var(--b);fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;transition:background .18s,stroke .18s,transform .18s}
+.cc:hover .ar{background:var(--b);stroke:#fff;transform:translateX(2px)}
+
+@media(max-width:520px){.cg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.cg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.kc{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid color-mix(in srgb,var(--b) 20%,#fff);border-radius:18px;overflow:hidden;padding:0;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:transform .18s,box-shadow .18s}
+.kc:hover{transform:translateY(-4px);box-shadow:0 18px 30px -18px var(--b)}
+.kc .kh{position:relative;height:96px;background:linear-gradient(140deg,color-mix(in srgb,var(--b) 75%,#fff),var(--b));display:flex;align-items:flex-end;padding:0 16px 0}
+.kc .kh::after{content:"";position:absolute;right:-24px;top:-24px;width:100px;height:100px;border-radius:50%;background:#fff;opacity:.15}
+.kc .kh::before{content:"";position:absolute;right:30px;bottom:-30px;width:60px;height:60px;border-radius:50%;background:#fff;opacity:.1}
+.kc .ki{position:relative;z-index:1;width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;transform:translateY(28px);box-shadow:0 8px 16px -8px rgba(0,0,0,.35)}
+.kc .ki svg{width:28px;height:28px;stroke:var(--b);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kc .kb{padding:40px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.kc b{font-size:16px;font-weight:700;line-height:1.3;color:#24272c}
+.kc .kp{align-self:flex-start;font-size:12px;font-weight:700;color:color-mix(in srgb,var(--b) 70%,#000);background:color-mix(in srgb,var(--b) 12%,#fff);border-radius:999px;padding:3px 10px}
+.kc .kf{margin-top:auto;padding-top:10px;border-top:1px solid #eef1f4;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--b) 75%,#000)}
+.kc .kf svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.kc:hover .kf svg{transform:translateX(3px)}
+@media(max-width:620px){.cg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.kc .kh{height:76px}.kc .ki{width:48px;height:48px}.kc b{font-size:14px}.kc .kb{padding:34px 12px 12px}}
+</style>
+<style>.cg.one{grid-template-columns:minmax(0,300px)!important}</style>
+<style>.kc{text-align:center}.kc .kh{justify-content:center}.kc .kb{align-items:center}.kc .kp{align-self:center}.kc .kf{justify-content:center;gap:8px;width:100%}.cg.one{justify-content:center}</style>
+<style>.cg{display:flex!important;flex-wrap:wrap;justify-content:center}.cg>.kc{flex:0 0 calc((100% - 28px)/3)}@media(max-width:620px){.cg>.kc{flex-basis:calc((100% - 10px)/2)}}</style>
+<style>.kc .kh{height:110px}.kc .ki{width:76px;height:76px;border-radius:20px;transform:translateY(38px)}.kc .ki svg{width:40px;height:40px}.kc .kb{padding-top:52px}
+@media(max-width:620px){.kc .kh{height:88px}.kc .ki{width:64px;height:64px;border-radius:18px;transform:translateY(32px)}.kc .ki svg{width:34px;height:34px}.kc .kb{padding-top:44px}}</style>
+<section id="vSector" hidden></section>
+
+<style>
+.back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;font-size:14px;margin-bottom:16px}
+.hero{display:flex;gap:14px;align-items:center;border-radius:16px;border:2px solid var(--b);background:var(--t);color:#1a1f2e;padding:16px;margin-bottom:16px}
+.hero .dot{width:54px;height:54px}.hero .dot svg{width:28px;height:28px}
+.hero h1{margin:0;font-size:clamp(20px,4vw,26px);line-height:1.15;font-weight:800}
+.hero small{color:#3d4660;font-weight:600;font-size:13px}
+.q{border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.q>button{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:none;padding:16px;min-height:56px;font-weight:700;font-size:16px;line-height:1.35}
+.q>button .n{flex:none;width:28px;height:28px;border-radius:8px;background:var(--b);color:#0b1020;display:grid;place-items:center;font-size:14px;font-weight:800}
+.q>button .ar{flex:none;margin-left:auto;width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:2.4;transition:transform .2s}
+.q.open>button .ar{transform:rotate(90deg)}
+.qb{display:none;padding:0 16px 18px 56px}.q.open .qb{display:block}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--red);text-transform:none;margin:14px 0 4px}
+.qb p{margin:0 0 10px;color:#3a3f45}.perg{font-weight:600;color:var(--ink)!important}
+.pill{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:var(--t);color:#1a1f2e}
+.enc{margin-top:14px;border-left:4px solid var(--b);background:#fff;border:1px solid var(--line);border-left:4px solid var(--b);border-radius:0 10px 10px 0;padding:10px 14px;font-size:15px}
+.enc strong{color:var(--ink)}
+.lk{display:flex;flex-wrap:wrap;gap:8px}
+.lk a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--b);color:#0b1020;text-decoration:none;font-weight:700;font-size:14px}
+.cp{margin-top:14px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 14px;min-height:40px;font-size:13px;font-weight:700;color:var(--mute)}
+.pager{display:flex;gap:10px;margin-top:18px}
+.pager button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;min-height:48px;font-weight:600;font-size:14px;text-align:left}
+.pager button small{display:block;color:var(--mute);font-size:12px}
+@media(max-width:480px){.qb{padding-left:16px}}
+</style>
+<style>
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;perspective:1400px}
+.fg.one{grid-template-columns:minmax(0,520px);justify-content:center}
+.fc{position:relative;display:grid;cursor:pointer;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
+.fc.on{transform:rotateY(180deg)}
+.fc:focus-visible{outline:3px solid var(--b);outline-offset:4px;border-radius:18px}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:230px}
+.ff{background:#fff;border:1px solid color-mix(in srgb,var(--b) 22%,#fff);box-shadow:0 1px 2px rgba(16,24,40,.06);overflow:hidden;position:relative}
+.ff::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--b) 70%,#fff),var(--b))}
+.ff .fn{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--b) 75%,#fff),var(--b));color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 6px 12px -6px var(--b);margin-top:4px}
+.ff b{font-size:16px;line-height:1.35;color:#24272c}
+.ff .fq{color:var(--mute);font-size:14px;line-height:1.45}
+.ff .ft,.fb .ft{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding-top:12px;border-top:1px solid #eef1f4;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--b) 75%,#000)}
+.ft svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fb{transform:rotateY(180deg);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 10%,#fff),#fff 60%);border:2px solid var(--b);box-shadow:0 16px 30px -18px var(--b)}
+.fb .bt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:color-mix(in srgb,var(--b) 75%,#000)}
+.fb .bt span{width:24px;height:24px;border-radius:7px;background:var(--b);color:#fff;display:grid;place-items:center;font-size:12px}
+.fb p{margin:0;font-size:14.5px;line-height:1.55;color:#33373d}
+.fb .enc{margin-top:4px;font-size:14px}
+.fb .lk a{min-height:40px;font-size:13px;color:#fff}
+.fb .cp{margin-top:2px;align-self:flex-start}
+.cpi{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--b) 30%,#fff);background:#fff;color:color-mix(in srgb,var(--b) 75%,#000);font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.06);transition:background .15s,color .15s,transform .15s}
+.cpi svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cpi:hover{background:var(--b);color:#fff;transform:translateY(-1px)}
+.cpi.ok{background:#16a34a;border-color:#16a34a;color:#fff}.cpi.err{background:#b91c1c;color:#fff}
+.ff,.fb{position:relative}.ff .ft{width:100%}.fb .bt{padding-right:96px;min-height:36px}
+.il{color:color-mix(in srgb,var(--b) 75%,#000);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.flipnote{color:var(--mute);font-size:13px;margin:0 0 12px;text-align:center}
+@media(max-width:560px){.fg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="vPage" hidden></section>
+
+<style>
+.sbox{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font:16px "Plus Jakarta Sans",sans-serif;margin-bottom:14px}
+.res{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px;margin-bottom:8px;min-height:56px}
+.res .dot{width:36px;height:36px}.res .dot svg{width:18px;height:18px}
+.res b{display:block;font-size:15px;line-height:1.35}.res small{color:var(--mute);font-size:13px}
+.none{color:var(--mute);text-align:center;padding:30px 0}
+</style>
+<section id="vSearch" hidden>
+  <button class="back" data-go="inicio">← Voltar</button>
+  <input class="sbox" id="q" type="search" placeholder="Buscar dúvida (ex.: senha, TCC, MFA)" aria-label="Buscar dúvida">
+  <div id="res"></div>
+</section>
+
+</div>
+<style>
+/* responsivo: telas grandes usam mais largura; telas pequenas, colunas menores */
+@media(min-width:1000px){.app,.mast .in,.band .in{max-width:1120px}
+  .cg>.kc{flex-basis:calc((100% - 42px)/4)!important}
+  .sgrid{gap:20px}.sec{min-height:260px;padding:28px}.sec b{font-size:26px}
+  .fg{grid-template-columns:repeat(3,minmax(0,1fr))}.qb{max-width:820px}}
+@media(max-width:620px){.app{padding:14px 12px 32px}.shero{padding:18px;gap:12px}.shero .ico{width:48px;height:48px;border-radius:14px}.shero .ico svg{width:26px;height:26px}.shero .wm{width:110px;height:110px}
+  .welcome h1{font-size:24px}.mast .in{padding:12px}.logo{width:42px;height:42px}.brand b{font-size:18px}.brand small{font-size:12px}
+  .pager{flex-direction:column}.pager button{text-align:left!important}.back{font-size:13px;padding:8px 12px}}
+@media(max-width:360px){.cg>.kc{flex-basis:100%!important}.kc .kh{height:96px}.rbtn{width:40px;height:40px}.band .in{gap:6px}}
+.lk a{max-width:100%;white-space:normal}
+.fc{height:360px}.face{height:100%;min-height:0;overflow:hidden}.fb{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ff .fq{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.ff b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.fb .ft{position:sticky;bottom:-18px;background:#fff;margin:auto -18px -18px;padding:10px 18px 14px}
+@media(max-width:620px){.fc{height:400px}}
+@media(min-width:1000px){.fc{height:380px}}
+</style>
+<style>
+/* altura do cartão acompanha a pergunta; o verso ocupa o mesmo espaço e rola se precisar */
+.fg{align-items:start}
+.fc,.fc:is(*){height:auto!important}
+.face.ff{height:auto;min-height:240px}
+.ff b,.ff .fq{display:block;-webkit-line-clamp:unset;overflow:visible}
+.face.fb{position:relative;inset:auto;height:auto;overflow:visible}
+/* cada lado tem a altura do próprio texto; o cartão acompanha o lado visível */
+.fc{overflow:visible;transition:transform .6s cubic-bezier(.3,.7,.3,1),height .35s ease}
+.face.ff,.face.fb{align-self:start;min-height:0}
+.face.ff{min-height:200px}
+.fb .ft{position:static;margin:auto 0 0;padding:12px 0 0;background:none}
+</style>
+<script>
+{
+const S=[
+{"id": "acessibilidade", "nome": "Acessibilidade e Inclusão", "cor": "#dc2626", "cats": [{"nome": "PI e TCC – Adaptações razoáveis para alunos especiais", "perguntas": [{"tema": "Solicitação de adaptações razoáveis para Projeto Integrador (PI) e Trabalho de Conclusão de Curso (TCC)", "perguntas": ["Quais são as adaptações razoáveis que o estudante público-alvo da Política de Acessibilidade e Inclusão da Univesp possui para realização do PI e TCC?", "Posso fazer o PI ou o TCC de forma individual?"], "resposta": ["A realização do PI ou TCC de forma individual compõe as medidas adotadas pela Univesp com finalidade de promover condições equitativas de participação e aprendizagem, contudo, não implicam a supressão de objetivos de aprendizagem ou componentes curriculares obrigatórios previstos no Projeto Pedagógico do Curso (PPC) e na legislação educacional vigente. Essa orientação também se aplica aos prazos estabelecidos no calendário acadêmico, uma vez que as adaptações razoáveis devem observar a organização acadêmica do curso e o calendário institucional previsto para o desenvolvimento das atividades.", "No período de matrícula, entre em contato com o seu Orientador de Polo (OP) e informe sua solicitação. Ela será repassada para a Comissão analisar e você receberá uma resposta com orientações ao aluno sobre as ações a serem realizadas no período de escolha dos grupos."], "enc": "Solicitar PI e TCC para fazer individual", "links": [["Política Geral de Acessibilidade e Inclusão", "https://apps.univesp.br/manual-do-aluno/assets/docs/Pol%C3%ADtica_Geral_Acessib_11_22.pdf"], ["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"], ["Manual do Aluno (Acessibilidade e Inclusão)", "https://apps.univesp.br/manual-do-aluno/"]]}, {"tema": "Período para solicitar as adaptações razoáveis, como por exemplo, fazer o PI e o TCC de forma individual", "perguntas": ["Quando eu posso solicitar as adaptações razoáveis, como por exemplo, fazer o PI e o TCC de forma individual?", "Qual é o período que eu posso solicitar as adaptações razoáveis, como por exemplo, fazer o PI e o TCC de forma individual?"], "resposta": ["No período de matrícula que consta no Calendário Acadêmico existente no Manual do Aluno. A cada semestre, o aluno deverá apresentar uma nova solicitação à instituição, referente ao semestre letivo seguinte."], "enc": "Acessibilidade e Inclusão Univesp – Manual do Aluno", "links": [["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"]]}, {"tema": "Solicitar PI individual", "perguntas": ["Como solicito o PI individual?"], "resposta": ["Orientamos que o estudante procure o polo em que está matriculado. O Orientador de Polo encaminhará a solicitação de PI individual à Equipe de Acessibilidade e Inclusão pelo canal do Teams, e a equipe dará o retorno com as orientações."], "enc": "Orientador de Polo, pelo canal do Teams da Equipe de Acessibilidade e Inclusão", "links": [["Política Geral de Acessibilidade e Inclusão", "https://apps.univesp.br/manual-do-aluno/assets/docs/Pol%C3%ADtica_Geral_Acessib_11_22.pdf"], ["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"]]}, {"tema": "Solicitar TCC individual", "perguntas": ["Como solicito o TCC individual?"], "resposta": ["Orientamos que o estudante procure o polo em que está matriculado. O Orientador de Polo encaminhará a solicitação de TCC individual à Equipe de Acessibilidade e Inclusão pelo canal do Teams, e a equipe dará o retorno com as orientações."], "enc": "Orientador de Polo, pelo canal do Teams da Equipe de Acessibilidade e Inclusão", "links": [["Política Geral de Acessibilidade e Inclusão", "https://apps.univesp.br/manual-do-aluno/assets/docs/Pol%C3%ADtica_Geral_Acessib_11_22.pdf"], ["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"]]}, {"tema": "Deferimento da adaptação razoável prevista referente ao PI/TCC", "perguntas": ["Meu pedido de PI ou TCC individual foi deferido. O que faço agora?"], "resposta": ["Acompanhe as orientações enviadas pela Comissão de Acessibilidade sobre o período de escolha dos grupos, que deve ser realizado em conformidade com o Calendário Acadêmico. Quando o componente curricular de TCC tiver início, informe ao(à) orientador(a) que sua solicitação para realizar o trabalho de forma individual foi deferida."], "enc": "", "links": [["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"]]}, {"tema": "Validade da solicitação de adaptação razoável prevista referente ao PI/TCC", "perguntas": ["Já tive TCC/PI individual no semestre passado, mas reprovei. Preciso solicitar novamente?"], "resposta": ["A realização do PI e TCC por alunos de forma individual depende de uma organização interna que precisa de planejamento para organização das salas e disponibilização de facilitadores. Por isso, a cada semestre, o aluno deverá apresentar uma nova solicitação à instituição, referente ao semestre letivo seguinte."], "enc": "", "links": [["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"]]}, {"tema": "Interesse em realizar o PI/TCC em grupo após o deferimento da solicitação individual", "perguntas": ["Posso fazer o TCC/PI em grupo depois que a disciplina já tiver iniciado?"], "resposta": ["Após o início da disciplina, a reversão das adaptações razoáveis pode ser dificultada em razão do andamento das atividades acadêmicas. Nesses casos, orientamos que o estudante procure o polo em que está matriculado. O Orientador de Polo encaminhará a solicitação à Equipe de Acessibilidade e Inclusão pelo canal do Teams, e a equipe dará o retorno com as orientações cabíveis."], "enc": "Orientador de Polo, pelo canal do Teams da Equipe de Acessibilidade e Inclusão", "links": [["Univesp | Manual do Aluno", "https://apps.univesp.br/manual-do-aluno/"]]}]}]},
+{"id": "ti", "nome": "TI – Site", "cor": "#4b5563", "cats": [{"nome": "Acesso / Ingressantes", "perguntas": [{"tema": "Sou aluno novo, como obtenho meu código e credenciais de acesso às plataformas?", "perguntas": ["Sou aluno novo, como obtenho meu código e credenciais de acesso às plataformas?"], "resposta": ["A maior parte dos chamados de primeiro acesso ocorre porque o aluno ingressante desconhece o fluxo inicial. O acesso não depende da TI, mas do recebimento do e-mail de boas-vindas com o código de acesso e do passo a passo no Portal do Aluno. A FAQ deve instruir o aluno a verificar sua caixa de SPAM ou acessar o portal público da secretaria para solicitar a emissão do código via CPF. Não abrir chamado para a TI em caso de primeiro acesso não realizado."], "publico": "Aluno Ingressante", "enc": "Autoatendimento / Redirecionar para tutorial de Ingressantes", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Acesso / Ex-Aluno", "perguntas": [{"tema": "Como acesso o SEI para emissão de documentos após perder o vínculo com a instituição?", "perguntas": ["Como acesso o SEI para emissão de documentos após perder o vínculo com a instituição?"], "resposta": ["Atenção: alunos sem vínculo ativo perdem automaticamente o acesso às plataformas acadêmicas (SEI, Moodle, etc.). A reativação de conta não é permitida por questões de governança de dados. A emissão de documentos (históricos, certificados) para ex-alunos deve seguir o fluxo de atendimento da Secretaria de Registros Acadêmicos (SRA) via portal público ou polo. O atendente não deve encaminhar este caso para a TI."], "publico": "Ex-Aluno", "enc": "Redirecionar para SRA / Polo", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Acesso / SEI e Portal do Aluno", "perguntas": [{"tema": "O aluno relata \"Senha inválida\" ou falha ao redefinir a senha do SEI. Como proceder?", "perguntas": ["O aluno relata \"Senha inválida\" ou falha ao redefinir a senha do SEI. Como proceder?"], "resposta": ["Este é o problema mais recorrente e que gera grande reincidência. Primeiro, oriente o aluno a usar a ferramenta \"Esqueci minha senha\" no portal. Caso o fluxo de autoatendimento falhe (ex: o aluno não tem mais acesso ao e-mail de recuperação cadastrado), o atendente deve iniciar o processo assistido de validação de identidade (SRA) para autorizar a TI a resetar as credenciais manualmente. Jamais forneça credenciais temporárias sem validação formal."], "publico": "Aluno Regular", "enc": "Validação Assistida Nível 1 / Encaminhar à TI apenas após validação de identidade", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Segurança / MFA (Authenticator)", "perguntas": [{"tema": "Como o aluno/supervisor pode fazer o reset autônomo (SSPR) de senha ou do Microsoft Authenticator ao trocar de celular?", "perguntas": ["Como o aluno/supervisor pode fazer o reset autônomo (SSPR) de senha ou do Microsoft Authenticator ao trocar de celular?"], "resposta": ["A implementação de reset autônomo do MFA é expressamente vetada pela instituição. A restauração de credenciais e MFA sem intervenção humana é uma vulnerabilidade crítica de segurança e infringe a LGPD. O reset deve ser obrigatoriamente validado de forma manual e assistida pela TI (ou Nível 1 autorizado), mediante protocolo formal de segurança para comprovar a identidade do solicitante, evitando ataques de engenharia social."], "publico": "Aluno / Polo / Supervisor", "enc": "Validação Assistida Obrigatória Nível 1 / TI", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Acadêmico / Elos (COM170)", "perguntas": [{"tema": "Como o Facilitador pode lançar a nota individual de presença nas lives/transmissões da plataforma Elos?", "perguntas": ["Como o Facilitador pode lançar a nota individual de presença nas lives/transmissões da plataforma Elos?"], "resposta": ["O lançamento de nota isolada de presença síncrona é vetado pela Diretoria Acadêmica, pois fere a Norma 5 (item 7). A média bimestral é composta exclusivamente por Prova Regular (peso 60%) e Atividades Avaliativas postadas no AVA (peso 40%). Embora a atividade síncrona esteja prevista em norma, a pontuação deve decorrer obrigatoriamente de uma entrega ou atividade avaliativa registrada no AVA. Informar ao facilitador que não haverá desenvolvimento deste campo."], "publico": "Facilitador / Supervisor", "enc": "Veto Técnico / Orientar Facilitador sobre Norma 5", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "AVA / TCC", "perguntas": [{"tema": "O aluno não consegue enviar a terceira tentativa do TCC e se depara com uma \"folha em branco\" no sistema, impedindo o envio.", "perguntas": ["O aluno não consegue enviar a terceira tentativa do TCC e se depara com uma \"folha em branco\" no sistema, impedindo o envio."], "resposta": ["Este é um bug mapeado no sistema. Quando o aluno recebe uma nova tentativa, mas não posta nada, o Moodle grava uma \"folha em branco\" substitutiva com o status \"reaberto\". Como o sistema não permite submeter um arquivo sobre o outro, a terceira tentativa fica bloqueada. A TI já possui um SLA Imediato para corrigir esse fluxo e impedir a geração dessa folha em branco, além de corrigir as permissões de turmas para impedir substituições sem registro."], "publico": "Supervisor / Polo / Aluno", "enc": "SLA Imediato TI / Acompanhar correção do Bug", "encLabel": "SLA / Encaminhamento", "links": []}, {"tema": "Por que a nota máxima da rubrica de avaliação do TCC trava na soma de 9 (e não 10), prejudicando a avaliação?", "perguntas": ["Por que a nota máxima da rubrica de avaliação do TCC trava na soma de 9 (e não 10), prejudicando a avaliação?"], "resposta": ["A trava ocorre devido a uma falha na parametrização atual: a competência \"colaborativa\" não foi incluída na fórmula das rubricas. Isso tem feito com que os facilitadores parem de usar a ferramenta. A TI realizará a correção operacional (SLA imediato) para garantir que a fórmula da rubrica contemple todas as competências e feche a soma na escala obrigatória de 0 a 10 (Norma 5, item 2)."], "publico": "Facilitador / Supervisor", "enc": "SLA Imediato TI / Informar correção em andamento", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Plataforma Elos / COM170", "perguntas": [{"tema": "Os estudantes estão derrubando ou encerrando a sala no Elos ao saírem das lives. Como resolver?", "perguntas": ["Os estudantes estão derrubando ou encerrando a sala no Elos ao saírem das lives. Como resolver?"], "resposta": ["Isso ocorre devido a uma permissão inadequada concedida aos perfis de estudante na plataforma. Um ajuste de parametrização de SLA imediato será feito no Elos para bloquear o privilégio dos estudantes de encerrarem a sessão global da sala de transmissão. O controle de encerramento da live permanecerá de forma exclusiva com o organizador."], "publico": "Facilitador / Supervisor", "enc": "SLA Imediato TI / Informar ajuste de permissões", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "AVA / COM170", "perguntas": [{"tema": "É possível ordenar os avisos por data recente no Mural e enviar anexos maiores nos formulários de entrega M6 e M7?", "perguntas": ["É possível ordenar os avisos por data recente no Mural e enviar anexos maiores nos formulários de entrega M6 e M7?"], "resposta": ["Sim. Há demandas operacionais com SLA imediato em andamento na TI para duas melhorias de usabilidade em COM170:", "1) Inverter a exibição do mural para que mensagens recentes apareçam no topo (ordem cronológica decrescente);", "2) Expandir a capacidade de caracteres e permitir anexos mais pesados nos formulários de entrega M6 e M7."], "publico": "Aluno / Supervisor", "enc": "SLA Imediato TI / Informar melhorias em andamento", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Integração Sistemas", "perguntas": [{"tema": "O desligamento de um orientador de um grupo de TCC no SEI apaga o histórico dele no AVA?", "perguntas": ["O desligamento de um orientador de um grupo de TCC no SEI apaga o histórico dele no AVA?"], "resposta": ["Sim, atualmente existe uma falha grave na integração SEI x AVA. A desvinculação no SEI causa a exclusão em cascata no AVA, apagando o histórico de acessos. A TI está atuando num projeto estrutural para refatorar a API, criando travas contra exclusões indevidas e protegendo a integridade do Histórico Escolar (Norma 5 e 8). Não realize desvinculações não programadas no SEI sem alinhamento prévio."], "publico": "Supervisor / TI", "enc": "Projeto Estrutural TI / Evitar desvinculações não programadas", "encLabel": "SLA / Encaminhamento", "links": []}]}, {"nome": "Motor Dinâmico / COM170", "perguntas": [{"tema": "Podemos formar grupos no Moodle antes da conclusão do M4 (etapa preparatória)?", "perguntas": ["Podemos formar grupos no Moodle antes da conclusão do M4 (etapa preparatória)?"], "resposta": ["A formação de grupos deve respeitar a Norma 1 (mínimo 2, máximo 7 alunos). Atualmente, grupos pré-definidos geram atritos e evasão. A TI está desenvolvendo um motor de agrupamento dinâmico que será acionado apenas após o desbloqueio do marco avaliativo M4. O objetivo é garantir que apenas alunos ativos componham os grupos. Orientar facilitadores a aguardarem a liberação do M4 para consolidação das equipes."], "publico": "Facilitador / Supervisor", "enc": "Projeto Estrutural TI / Seguir regras de agrupamento dinâmico", "encLabel": "SLA / Encaminhamento", "links": []}]}]},
+{"id": "polos", "nome": "Polos", "cor": "#16a34a", "cats": [{"nome": "Acordo de Cooperação e Vistorias", "ic": "doc", "perguntas": [{"tema": "Renovação do Acordo de Cooperação", "perguntas": ["Como fazer a renovação do Acordo de Cooperação?"], "resposta": ["A Equipe de Polos entrará em contato com o Gestor do Convênio próximo do período de vencimento do convênio Univesp-Município por e-mail explicando os detalhes do processo de Renovação.", "As regras de renovação do Convênio seguem conforme Edital disponível em https://univesp.br/sites/58f6506869226e9479d38201/assets/6553815c7c1bd16e4cdfcf28/Edital_de_Chamamento_Publico_Rotativo_REVISADO-set23.pdf"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": [["Edital de Chamamento Público", "https://univesp.br/sites/58f6506869226e9479d38201/assets/6553815c7c1bd16e4cdfcf28/Edital_de_Chamamento_Publico_Rotativo_REVISADO-set23.pdf"]]}, {"tema": "Visita ou vistoria presencial ou virtual", "perguntas": ["Como agendar visita/vistoria presencial/virtual?"], "resposta": ["Para agendar uma visita ou vistoria (presencial ou virtual) entre em contato com a Equipe de Polos pelo e-mail renovapolo@univesp.br solicitando a vistoria."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Melhorias realizadas no Polo", "perguntas": ["Como informar melhorias que foram realizadas nos polos?"], "resposta": ["É necessário agendar uma visita ou vistoria (presencial ou virtual) com a Equipe de Polos. Entre em contato pelo e-mail renovapolo@univesp.br solicitando a vistoria."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Melhorias necessárias no Polo", "perguntas": ["Como solicitar que haja melhorias na estrutura do polo?"], "resposta": ["De acordo com a Cláusula Segunda, item II, do Acordo de Cooperação, compete à Municipalidade \"disponibilizar e manter toda a estrutura física e tecnológica (...) Manter à disposição a infraestrutura e os serviços e indicados (...) Disponibilizar serviços de limpeza, de vigilância e de manutenção para conservação do prédio e dos equipamentos\"."], "enc": "", "links": []}, {"tema": "Sugestão de abertura de polo", "perguntas": ["Como sugerir abertura de um polo em algum município?"], "resposta": ["Para sugerir Credenciamento de um novo polo na Univesp, envie sua sugestão pelo e-mail credenciamento.polos@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}]}, {"nome": "Cadastro, Endereço e Contato", "ic": "pin", "perguntas": [{"tema": "Alteração cadastral de Polo", "perguntas": ["Como alterar algum dado cadastral do polo?"], "resposta": ["Para comunicar a alteração do telefone do polo basta enviar um e-mail para renovapolo@univesp.br", "Caso a alteração seja de endereço do polo é necessário que enviem toda documentação do prédio novo para renovapolo@univesp.br e solicitem agendamento de uma vistoria virtual no polo."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Mudança de endereço do Polo", "perguntas": ["Como formalizar a alteração de Endereço do Polo?"], "resposta": ["O processo de formalização da alteração de endereço do Polo Univesp envolve as etapas abaixo:", "1) Enviar ofício comunicando a intenção de alteração de endereço de polo para renovapolo@univesp.br", "2) Enviar a seguinte lista de documentos referente ao novo endereço:", "• Certificado de Regularidade do Município para celebrar Convênios – CRMC", "• Declaração de endereço da edificação onde está instalado o polo", "• Matrícula da edificação onde está instalado o polo", "• Habite-se da edificação onde está instalado o polo", "• AVCB da edificação onde está instalado o polo", "• Declaração de acessibilidade da edificação onde está instalado o polo", "• Declaração e Relação de Bens materiais do polo disponibilizados para a UNIVESP", "• Fotografias e Checklist do polo", "• Contrato de Locação do edifício", "Caso não tenha algum dos documentos acima, os modelos de documentos podem ser obtidos em: https://univesp.br/transparencia/chamamento-publico-polos", "3) Agendar uma vistoria virtual do Polo pelo e-mail renovapolo@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": [["Modelos de documentos – Chamamento Público Polos", "https://univesp.br/transparencia/chamamento-publico-polos"]]}, {"tema": "Mudança de telefone do Polo", "perguntas": ["Como comunicar a alteração de telefone do polo?"], "resposta": ["Para comunicar a alteração do telefone do polo basta enviar um e-mail para renovapolo@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Polo em reforma", "perguntas": ["Como comunicar que o polo passará por reforma?"], "resposta": ["Para comunicar que o polo passará por reforma envie um e-mail para renovapolo@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Endereço do Polo", "perguntas": ["Como obter o endereço de um polo Univesp?"], "resposta": ["Para obter o endereço de um dos polos Univesp consulte o site da Univesp (www.univesp.br)."], "enc": "Site Univesp", "encLabel": "Encaminhamento", "links": [["Univesp – Universidade Virtual do Estado de São Paulo", "https://www.univesp.br"]]}, {"tema": "Contato do Polo", "perguntas": ["Como obter o contato de um polo Univesp?"], "resposta": ["Para obter os contatos dos polos Univesp consulte o site da Univesp (www.univesp.br)."], "enc": "Site Univesp", "encLabel": "Encaminhamento", "links": [["Univesp – Universidade Virtual do Estado de São Paulo", "https://www.univesp.br"]]}, {"tema": "Identificação visual dos Polos", "perguntas": ["Há algum padrão de identificação visual dos Polos? Se sim, onde encontrar esse padrão?"], "resposta": ["Sim, há um padrão de identificação visual dos polos que deve ser solicitado para a equipe de Polos através do e-mail renovapolo@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}]}, {"nome": "Colaboradores do Polo", "ic": "users", "perguntas": [{"tema": "Atualização cadastral – OP, secretário de Polo, mediador municipal", "perguntas": ["Como solicitar atualização cadastral dos colaboradores do polo?"], "resposta": ["Para solicitar atualização cadastral dos colaboradores do polo envie um e-mail para renovapolo@univesp.br. São necessários os seguintes documentos:", "• Ofício de indicação com nome completo, e-mail pessoal, celular, CPF e data de nascimento (modelos de ofício disponíveis em: https://univesp.br/transparencia/chamamento-publico-polos)", "• Diploma de graduação em qualquer área (OP)", "• Diploma de pós-graduação em qualquer área (Mediador)", "• Diploma de ensino médio (secretário de polo)", "Obs.: Para Gestor é necessário apenas o envio do ofício com e-mail institucional, celular e cargo na municipalidade."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": [["Modelos de ofício – Chamamento Público Polos", "https://univesp.br/transparencia/chamamento-publico-polos"]]}, {"tema": "Indicação de novo OP, secretário de Polo, mediador municipal", "perguntas": ["Como indicar um novo colaborador do polo?"], "resposta": ["Para indicar um novo colaborador para o polo é necessário o envio dos seguintes documentos para o e-mail renovapolo@univesp.br:", "• Ofício de indicação com nome completo, e-mail pessoal, celular, CPF e data de nascimento (modelos de ofício disponíveis em: https://univesp.br/transparencia/chamamento-publico-polos)", "• Diploma de graduação em qualquer área (OP)", "• Diploma de pós-graduação em qualquer área (Mediador)", "• Diploma de ensino médio (secretário de polo)", "Atenção: gestor de acordo de cooperação não recebe login."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": [["Modelos de ofício – Chamamento Público Polos", "https://univesp.br/transparencia/chamamento-publico-polos"]]}, {"tema": "Solicitação de login – OP, secretário de Polo, mediador municipal", "perguntas": ["Como solicitar login para colaboradores do polo?"], "resposta": ["Assim que o município indicar um novo colaborador do polo a Univesp já providenciará a criação do login e enviará um e-mail com os dados e informações de acesso aos sistemas da Univesp."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Férias dos OP, secretário de Polo e mediador municipal", "perguntas": ["Como informar férias de um colaborador do polo?"], "resposta": ["Para informar as férias de um colaborador do polo envie um e-mail para renovapolo@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}]}, {"nome": "Formação e Café com Polos", "ic": "video", "perguntas": [{"tema": "Treinamento para OP, secretário de Polo, mediador municipal", "perguntas": ["Como são feitos os treinamentos com os colaboradores dos polos?"], "resposta": ["Há treinamentos síncronos (chamado Café com Polos – CCP) e assíncronos (via materiais e tutoriais enviados e armazenados nos canais do Teams)."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Trilha de Formação Continuada Equipe de Polos", "perguntas": ["Como acessar a Trilha de Formação Continuada da Equipe de Polos?"], "resposta": ["No momento a Trilha de Formação Continuada está sem previsão de atualização."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Café com Polos (CCP): agendamento", "perguntas": ["Como saber quando há um Café com Polos agendado?"], "resposta": ["Quando um Café com Polos é agendado você recebe um e-mail. Além disso, é possível observar e ingressar na reunião que fica registrada no Calendário do Teams."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Café com Polos (CCP): histórico", "perguntas": ["Como acessar as gravações dos Café com Polos?"], "resposta": ["As gravações podem ser visualizadas no repositório da Equipe CAFÉ COM POLOS (CCP) no Teams."], "enc": "", "links": [["Recordings – gravações do CCP", "https://univespprojetomicrosoft.sharepoint.com/:f:/r/sites/CAFCOMPOLOSCCP/Shared%20Documents/General/Recordings?d=wb62a2fed8130404abe5e56905c63537b&csf=1&web=1&e=E9nN6x"]]}]}, {"nome": "Eventos nos Polos", "ic": "grid", "perguntas": [{"tema": "Eventos nos polos: autorização", "perguntas": ["É possível realizar algum evento no polo? Em caso afirmativo, como proceder?"], "resposta": ["Sim, é possível. Para isso é preciso seguir os passos a seguir:", "• Leia o regulamento de eventos nos polos.", "• Preencha o formulário de eventos.", "• A Equipe de Polos analisará o formulário preenchido (definidores de deferimento ou não: data, local e recursos necessários).", "• A Equipe de Polos envia e-mail para o OP informando o deferimento ou não."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": [["Regulamento – Eventos nos polos", "https://univespprojetomicrosoft.sharepoint.com/:b:/r/sites/Polos2/Shared%20Documents/General/Eventos%20nos%20polos/Documentos%20e%20materiais/REGULAMENTO%20-%20Eventos%20nos%20polos.pdf?d=w18466b2a2b0747a489906b7bc1546477&csf=1&web=1&e=frdDmS"], ["Formulário de eventos", "https://forms.office.com/r/gMK8aBRqiY"]]}, {"tema": "Eventos nos polos: realização e finalização", "perguntas": ["Após realizado o evento, como prosseguir para a emissão dos certificados?"], "resposta": ["• O evento deve ser realizado conforme os dados informados no formulário.", "• O OP entrega o relatório conforme modelo fornecido pela Equipe de Polos.", "• A Equipe de Polos envia modelos de certificados para o OP preencher e encaminhar, em PDF, aos participantes (palestrantes e ouvintes) – não deve enviar cópia para a sede.", "• Evento finalizado."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}]}, {"nome": "Provas e Calendário", "ic": "shield", "perguntas": [{"tema": "Provas presenciais", "perguntas": ["Por que tem que fazer a prova presencialmente no polo, embora a prova seja digital?"], "resposta": ["De acordo com a Instrução Normativa de Provas, disponível no Manual do Aluno, as provas são presenciais no polo de apoio presencial em que o aluno está regularmente matriculado."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": [["Manual do Aluno – Avaliação", "https://apps.univesp.br/manual-do-aluno/#avaliacao"]]}, {"tema": "Prova remota", "perguntas": ["Posso fazer prova remotamente?"], "resposta": ["Não, a prova é obrigatoriamente presencial."], "enc": "", "links": []}, {"tema": "Ocorrência com o Polo durante a prova", "perguntas": ["Como relatar ocorrência com o polo durante a prova?"], "resposta": ["Para relatar ocorrência com o polo durante a prova registre a situação na Ata de ocorrência disponível no Sistema de Provas e insira no sistema dentro do prazo de 48h após a aplicação da prova. Caso queira reforçar sobre o ocorrido envie o relato para o e-mail checagem@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Problema com cartões de respostas após upload", "perguntas": ["Como corrigir problemas com cartões de provas?"], "resposta": ["Os problemas com cartões de prova podem ser resolvidos pelo Tutorial de Correção de erros sobre provas (TUTORIAL – Correção de erros.pdf). Se ainda assim não for possível resolver, entre em contato pelo e-mail checagem@univesp.br"], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}, {"tema": "Feriados municipais e/ou ponto facultativo", "perguntas": ["Como informar feriados municipais e/ou pontos facultativos?"], "resposta": ["Para informar feriados municipais e/ou pontos facultativos envie um e-mail para checagem@univesp.br", "Caso essas datas conflitem com os ciclos de provas aguarde, pois enviaremos um Forms cerca de 15 dias antes do ciclo solicitando essas datas e informações (sempre será necessário um ofício assinado pelo gestor do convênio ou do prefeito solicitando a excepcionalidade da prova fora do polo, acompanhado da justificativa)."], "enc": "Análise da Equipe", "encLabel": "Encaminhamento", "links": []}]}]}
+];
+const IC={
+pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+key:'<path d="M15 7a4 4 0 1 1-3.9 4.9L3 20v-3l2-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.4.6 4 2.4 4 5.5"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+net:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5l-6 5.5M12 11.5l6 5.5"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+access:'<circle cx="12" cy="4.5" r="2"/><path d="M5 8l7 1.5L19 8M12 9.5V14l-3 7M12 14l3 7"/>',
+book:'<path d="M4 4h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v15h-7"/>'};
+const PAL=[["#fff1e6","#f97316"],["#eef2ff","#4f46e5"],["#fff1f2","#e11d48"],["#f5f3ff","#7c3aed"],["#ecfeff","#0891b2"],["#f0fdf4","#16a34a"],["#fdf2f8","#db2777"],["#f0fdfa","#0d9488"],["#eff6ff","#2563eb"],["#fffbeb","#d97706"]];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+function iconFor(s,c){const n=c.nome.toLowerCase();if(c.ic&&IC[c.ic])return IC[c.ic];
+  if(s.id==="acessibilidade")return IC.access;
+  if(/ingress|ex-aluno/.test(n))return IC.user;if(/sei e portal/.test(n))return IC.key;if(/segurança|mfa/.test(n))return IC.shield;
+  if(/tcc/.test(n))return IC.doc;if(/elos/.test(n))return IC.video;if(/integra/.test(n))return IC.link;if(/motor/.test(n))return IC.users;if(/ava/.test(n))return IC.grid;return IC.book}
+// lista plana de categorias com cor e id de página
+const SEC={acessibilidade:{nome:"Inclusão e Acessibilidade",sub:"Adaptações razoáveis para PI e TCC",t:"#ffe2c7",b:"#ff6a00",d:"#e04a00",ic:IC.access},ti:{nome:"TI – Site",sub:"Acesso, segurança, AVA e Elos",t:"#e5e7eb",b:"#6b7280",d:"#3f4650",ic:IC.grid},polos:{nome:"Polos",sub:"Convênio, cadastro, colaboradores, eventos e provas",t:"#dcfce7",b:"#16a34a",d:"#15803d",ic:IC.pin}};
+S.forEach(s=>{if(SEC[s.id])s.nome=SEC[s.id].nome});
+const C=[];let k=0;
+S.forEach(s=>s.cats.forEach((c,ci)=>{const pal=s.id==="acessibilidade"?["#ffe2c7","#ff6a00"]:PAL[k++%PAL.length];
+  C.push({s,c,ci,id:`${s.id}-${ci+1}`,t:pal[0],b:pal[1],ic:iconFor(s,c)})}));
+const short=n=>n.replace(" – Adaptações razoáveis para alunos especiais","").replace(" (Authenticator)","");
+const dot=x=>`<span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></span>`;
+
+function home(){
+  $("sgrid").innerHTML=S.map(s=>{const m=SEC[s.id];const nq=s.cats.reduce((a,c)=>a+c.perguntas.length,0);
+    return `<button class="sec" data-go="${s.id}" style="--b:${m.b};--d:${m.d}"><span class="wm" aria-hidden="true"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${m.ic}</svg></span><span><b>${esc(s.nome)}</b><span class="sub">${esc(m.sub)}</span></span><span class="meta"><span>${s.cats.length} categoria${s.cats.length>1?"s":""}</span><span>${nq} perguntas</span></span></button>`}).join("");
+}
+function sector(sid){
+  const s=S.find(x=>x.id===sid),m=SEC[sid],list=C.filter(x=>x.s===s),v=$("vSector");
+  v.innerHTML=`<button class="back" data-go="inicio">← Voltar aos setores</button>
+  ${shero(m,"Setor",s.nome,`${list.length} categoria${list.length>1?"s":""} · escolha uma para ver as perguntas`)}
+  <div class="cg${list.length===1?" one":""}">${list.map(x=>`<button class="kc" data-p="${x.id}" style="--t:${x.t};--b:${x.b}"><span class="kh"><span class="ki"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></span></span><span class="kb"><b>${esc(short(x.c.nome))}</b><span class="kp">${x.c.perguntas.length} pergunta${x.c.perguntas.length>1?"s":""}</span><span class="kf">Ver perguntas<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`).join("")}</div>`;
+}
+function shero(m,top,title,sub){
+  return `<div class="shero" style="--b:${m.b};--d:${m.d}"><span class="wm" aria-hidden="true"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${m.ic}</svg></span><div><small>${esc(top)}</small><h1>${esc(title)}</h1><small>${esc(sub)}</small></div></div>`;
+}
+function grid(list){
+  const wide=x=>`<button class="tile wide" data-p="${x.id}" style="--t:${x.t};--b:${x.b}">${dot(x)}<span class="tx"><b>${esc(short(x.c.nome))}</b><small>${esc(x.s.nome)} · ${x.c.perguntas.length} pergunta${x.c.perguntas.length>1?"s":""}</small></span>${CH}</button>`;
+  const tile=x=>`<button class="tile" data-p="${x.id}" style="--t:${x.t};--b:${x.b}">${dot(x)}<span>${esc(short(x.c.nome))}</span></button>`;
+  const r=list.length%3;
+  return list.map((x,i)=>list.length<3||(r===1&&i===list.length-1)?wide(x):tile(x)).join("");
+}
+function lk(s){return esc(s).replace(/https?:\/\/[^\s<"]+/g,u=>{const h=u.replace(/&amp;/g,"&");let lab="abrir link";if(/sharepoint/.test(h))lab="abrir no SharePoint";else if(/forms\./.test(h))lab="abrir formulário";else if(/\.pdf/i.test(h))lab="abrir PDF";else{try{const x=new URL(h);lab=x.hostname.replace(/^www\./,"")+(x.pathname.length>1?x.pathname.replace(/\/$/,""):"")}catch(e){}}return `<a class="il" href="${u}" target="_blank" rel="noopener">${lab} ↗</a>`})}
+function fit(fc){const f=fc.querySelector(fc.classList.contains("on")?".fb":".ff");fc.style.setProperty("height",f.offsetHeight+"px","important")}
+function fitAll(){document.querySelectorAll(".fc").forEach(fit)}
+const fitRO=new ResizeObserver(()=>fitAll());
+function flip(p,i){
+  const q=p.perguntas[0]!==p.tema?p.perguntas.join(" "):"";
+  return `<div class="fc" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(p.tema)}: virar cartão">
+  <div class="face ff"><span class="fn">${i+1}</span><b>${esc(p.tema)}</b>${q?`<span class="fq">${esc(q)}</span>`:""}
+    ${p.publico?`<span class="pill sm" style="align-self:flex-start">${esc(p.publico)}</span>`:""}
+    <span class="ft"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>Ver resposta</span></div>
+  <div class="face fb"><button class="cpi" data-cpi="${i}" aria-label="Copiar resposta" title="Copiar resposta"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button><span class="bt"><span>${i+1}</span>Resposta</span>${p.resposta.map(t=>`<p>${lk(t)}</p>`).join("")}
+    ${p.enc?`<div class="enc"><strong>${esc(p.encLabel||"Encaminhamento")}:</strong> ${esc(p.enc)}</div>`:""}
+    ${p.links&&p.links.length?`<div class="lk">${p.links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>`:""}
+    <span class="ft"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Voltar à pergunta</span></div></div>`;
+}
+function qhtml(p,i,open,x){
+  const one=p.perguntas.length===1&&p.perguntas[0]===p.tema;
+  return `<div class="q${open?" open":""}"><button aria-expanded="${open}"><span class="n">${i+1}</span><span>${esc(p.tema)}</span><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="qb">
+  ${one?"":`<span class="lbl">Pergunta${p.perguntas.length>1?"s":""}</span>${p.perguntas.map(t=>`<p class="perg">${esc(t)}</p>`).join("")}`}
+  ${p.publico?`<span class="lbl">Público-alvo</span><span class="pill">${esc(p.publico)}</span>`:""}
+  <span class="lbl">Resposta</span>${p.resposta.map(t=>`<p>${lk(t)}</p>`).join("")}
+  ${p.pontos&&p.pontos.length?`<ul>${p.pontos.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+  ${p.enc?`<div class="enc"><strong>${esc(p.encLabel||"Encaminhamento")}:</strong> ${esc(p.enc)}</div>`:""}
+  ${p.links&&p.links.length?`<span class="lbl">Links</span><div class="lk">${p.links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>`:""}
+  <button class="cp" data-cp="${i}">Copiar resposta</button></div></div>`;
+}
+function page(id){
+  const n=C.findIndex(x=>x.id===id);if(n<0)return show("inicio");
+  const x=C[n],L=C.filter(y=>y.s===x.s),j=L.indexOf(x),pv=L[(j-1+L.length)%L.length],nx=L[(j+1)%L.length];
+  const v=$("vPage");v.style.setProperty("--t",x.t);v.style.setProperty("--b",x.b);
+  v.innerHTML=`<button class="back" data-go="${x.s.id}">← Voltar a ${esc(x.s.nome)}</button>
+  ${shero({...SEC[x.s.id],ic:x.ic},x.s.nome,x.c.nome,`${x.c.perguntas.length} pergunta${x.c.perguntas.length>1?"s":""}`)}
+  <p class="flipnote">Toque em um cartão para virar e ver a resposta</p>
+  <div class="fg${x.c.perguntas.length===1?" one":""}">${x.c.perguntas.map((p,i)=>flip(p,i)).join("")}</div>
+  ${L.length>1?`<div class="pager"><button data-go="${pv.id}"><small>← Anterior</small>${esc(short(pv.c.nome))}</button><button data-go="${nx.id}" style="text-align:right"><small>Próxima →</small>${esc(short(nx.c.nome))}</button></div>`:""}`;
+  v._x=x;
+  requestAnimationFrame(()=>{fitAll();fitRO.disconnect();fitRO.observe(v)});
+}
+function search(){
+  const q=$("q").value.trim().toLowerCase();
+  if(!q){$("res").innerHTML=`<p class="none">Digite uma palavra para buscar nas perguntas e respostas.</p>`;return}
+  const r=[];C.forEach(x=>x.c.perguntas.forEach(p=>{const t=[x.c.nome,p.tema,...p.perguntas,...p.resposta,p.publico||"",p.enc||""].join(" ").toLowerCase();if(t.includes(q))r.push({x,p})}));
+  $("res").innerHTML=r.length?r.map(({x,p})=>`<button class="res" data-go="${x.id}" style="--b:${x.b}">${dot(x)}<span><b>${esc(p.tema)}</b><small>${esc(short(x.c.nome))}</small></span></button>`).join(""):`<p class="none">Nenhuma dúvida encontrada.</p>`;
+}
+function show(id){
+  const v=id==="busca"?"busca":C.some(x=>x.id===id)?"page":S.some(s=>s.id===id)?"sector":"inicio";
+  $("vHome").hidden=v!=="inicio";$("vSector").hidden=v!=="sector";$("vPage").hidden=v!=="page";$("vSearch").hidden=v!=="busca";
+  $("crumb").textContent=v==="inicio"?"Escolha o setor":v==="sector"?S.find(s=>s.id===id).nome:v==="busca"?"Buscar dúvida":C.find(x=>x.id===id).s.nome+" › "+short(C.find(x=>x.id===id).c.nome);
+  if(v==="inicio")home();if(v==="sector")sector(id);if(v==="page")page(id);if(v==="busca"){search();setTimeout(()=>$("q").focus(),50)}
+  const want=v==="inicio"?"#inicio":"#"+id;if(location.hash!==want)history.pushState(null,"",want);
+  scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-p],[data-go]");if(g){show(g.dataset.p||g.dataset.go);return}
+  const ci=e.target.closest(".cpi");if(ci){const p=$("vPage")._x.c.perguntas[+ci.dataset.cpi];
+    const txt=[p.perguntas.join("\n"),"",p.resposta.join("\n\n"),p.publico?"Público-alvo: "+p.publico:"",p.enc?(p.encLabel||"Encaminhamento")+": "+p.enc:"",...(p.links||[]).map(l=>l[0]+": "+l[1])].filter(Boolean).join("\n");
+    const done=(ok)=>{document.querySelectorAll(`.cpi[data-cpi="${ci.dataset.cpi}"]`).forEach(b=>{b.classList.add(ok?"ok":"err");b.querySelector("span").textContent=ok?"Copiado!":"Erro";setTimeout(()=>{b.classList.remove("ok","err");b.querySelector("span").textContent="Copiar"},1600)})};
+    navigator.clipboard.writeText(txt).then(()=>done(true)).catch(()=>done(false));return}
+  const fc=e.target.closest(".fc");if(fc&&!e.target.closest("a,.cp,.cpi")){fc.classList.toggle("on");fc.setAttribute("aria-pressed",fc.classList.contains("on"));fit(fc);return}
+  const q=e.target.closest(".q>button");if(q){const d=q.parentElement;d.classList.toggle("open");q.setAttribute("aria-expanded",d.classList.contains("open"));return}
+  const c=e.target.closest("[data-cp]");if(c){const p=$("vPage")._x.c.perguntas[+c.dataset.cp];
+    const txt=[p.perguntas.join("\n"),"",p.resposta.join("\n\n"),p.publico?"Público-alvo: "+p.publico:"",p.enc?(p.encLabel||"Encaminhamento")+": "+p.enc:"",...(p.links||[]).map(l=>l[0]+": "+l[1])].filter(Boolean).join("\n");
+    navigator.clipboard.writeText(txt).then(()=>{c.textContent="Copiado!";setTimeout(()=>c.textContent="Copiar resposta",1500)}).catch(()=>{c.textContent="Não foi possível copiar"})}
+});
+$("bSearch").addEventListener("click",()=>show("busca"));
+$("bHome").addEventListener("click",()=>show("inicio"));
+$("q").addEventListener("input",search);
+document.addEventListener("keydown",e=>{const fc=e.target.closest&&e.target.closest(".fc");if(fc&&(e.key==="Enter"||e.key===" ")&&e.target===fc){e.preventDefault();fc.click()}});
+document.fonts&&document.fonts.ready.then(fitAll);
+addEventListener("popstate",()=>show(location.hash.slice(1)||"inicio"));
+show(location.hash.slice(1)||"inicio");
+}
+</script>
+</body>
+</html>
